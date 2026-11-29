@@ -1,0 +1,15 @@
+{% if trang.has_other_pages %}
+    <nav class="pager" aria-label="Phân trang">
+        {% if trang.has_previous %}
+            <a class="btn btn-outline-secondary btn-sm" href="{% querystring page=trang.previous_page_number %}">
+                Trang trước
+            </a>
+        {% endif %}
+        <span>Trang {{ trang.number }} / {{ trang.paginator.num_pages }}</span>
+        {% if trang.has_next %}
+            <a class="btn btn-outline-secondary btn-sm" href="{% querystring page=trang.next_page_number %}">
+                Trang sau
+            </a>
+        {% endif %}
+    </nav>
+{% endif %}

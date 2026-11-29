@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Nhà cung cấp{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <h1>Nhà cung cấp</h1>
+    </div>
+    <section class="panel table-responsive" aria-label="Danh sách nhà cung cấp">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Tên nhà cung cấp</th>
+                    <th scope="col">Điện thoại</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Địa chỉ</th>
+                    <th scope="col" class="text-end">Số thiết bị</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ncc in nha_cung_cap %}
+                    <tr>
+                        <td class="fw-semibold">{{ ncc.ten_nha_cung_cap }}</td>
+                        <td>{{ ncc.so_dien_thoai|default:"—" }}</td>
+                        <td>{{ ncc.email|default:"—" }}</td>
+                        <td>{{ ncc.dia_chi|default:"—" }}</td>
+                        <td class="text-end">{{ ncc.so_thiet_bi }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td class="empty-cell" colspan="5">Chưa có nhà cung cấp.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

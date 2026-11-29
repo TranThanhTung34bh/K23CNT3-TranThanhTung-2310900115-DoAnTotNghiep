@@ -1,0 +1,34 @@
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Thiết bị</th>
+                <th scope="col">Nhà cung cấp</th>
+                <th scope="col" class="text-end">Số lượng</th>
+                <th scope="col" class="text-end">Đơn giá</th>
+                <th scope="col">Ngày nhập</th>
+                <th scope="col">Ghi chú</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for phieu in danh_sach %}
+                <tr>
+                    <td>
+                        <a class="record-link" href="{% url 'home:chi_tiet_thiet_bi' phieu.san_pham_id %}">
+                            {{ phieu.san_pham }}
+                        </a>
+                    </td>
+                    <td>{{ phieu.nha_cung_cap }}</td>
+                    <td class="text-end">{{ phieu.so_luong_nhap }}</td>
+                    <td class="text-end money">{{ phieu.gia_nhap|floatformat:"-2g" }} ₫</td>
+                    <td>{{ phieu.ngay_nhap|date:"d/m/Y H:i"|default:"—" }}</td>
+                    <td>{{ phieu.ghi_chu|default:"—" }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td class="empty-cell" colspan="6">Chưa có phiếu nhập.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

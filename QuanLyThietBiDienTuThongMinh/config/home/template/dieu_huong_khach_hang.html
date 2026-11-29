@@ -1,0 +1,14 @@
+{% with page=request.resolver_match.url_name %}
+    <a class="customer-brand" href="{% url 'home:don_hang' %}">
+        <span class="brand-logo" aria-hidden="true">3T</span>
+        <span>Công ty TNHH 3T</span>
+    </a>
+    <nav class="customer-nav" aria-label="Điều hướng khách hàng">
+        <a href="{% url 'home:don_hang' %}" {% if 'don_hang' in page %}aria-current="page"{% endif %}>
+            Đơn hàng của tôi
+        </a>
+        <a href="{% url 'home:ho_so_khach_hang' %}" {% if page == 'ho_so_khach_hang' %}aria-current="page"{% endif %}>
+            Hồ sơ của tôi
+        </a>
+    </nav>
+{% endwith %}

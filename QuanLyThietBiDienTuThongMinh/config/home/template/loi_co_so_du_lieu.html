@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Lỗi kết nối MySQL{% endblock %}
+
+{% block guest %}
+    <section class="guest-card">
+        <h1>MySQL chưa sẵn sàng</h1>
+        <p class="text-secondary">
+            Kiểm tra dịch vụ MySQL, thông tin kết nối và cơ sở dữ liệu quanly_thietbi_3t.
+            Chạy lệnh <code>kiem_tra_mysql</code> theo tệp ghi chú để xem lỗi cụ thể.
+        </p>
+        <a class="btn btn-primary" href="{% url 'home:dang_nhap' %}">Về trang đăng nhập</a>
+    </section>
+{% endblock %}
+
+{% block content %}
+    <section class="panel p-4">
+        <h1>Không thể đọc dữ liệu từ MySQL</h1>
+        <p class="mb-0">Chạy lệnh <code>kiem_tra_mysql</code> theo tệp ghi chú để xem lỗi cụ thể.</p>
+    </section>
+{% endblock %}

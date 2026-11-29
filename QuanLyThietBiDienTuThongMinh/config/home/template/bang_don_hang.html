@@ -1,0 +1,34 @@
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Đơn hàng</th>
+                <th scope="col">Khách hàng</th>
+                <th scope="col">Ngày đặt</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col" class="text-end">Tổng tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for don in danh_sach %}
+                <tr>
+                    <td>
+                        <a class="record-link" href="{% url 'home:chi_tiet_don_hang' don.pk %}">
+                            Đơn #{{ don.pk }}
+                        </a>
+                    </td>
+                    <td>{{ don.khach_hang }}</td>
+                    <td>{{ don.ngay_dat|date:"d/m/Y H:i"|default:"—" }}</td>
+                    <td>
+                        {% include "trang_thai_don_hang.html" %}
+                    </td>
+                    <td class="text-end money">{{ don.tong_tien|floatformat:"-2g" }} ₫</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td class="empty-cell" colspan="5">Chưa có đơn hàng.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

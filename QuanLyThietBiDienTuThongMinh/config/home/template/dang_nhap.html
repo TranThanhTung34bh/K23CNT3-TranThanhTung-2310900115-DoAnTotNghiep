@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Đăng nhập{% endblock %}
+
+{% block guest %}
+    <div class="login-layout">
+        <div class="login-visual" aria-hidden="true">
+            <img src="{% get_media_prefix %}images/products/pc_gaming.jpg" width="500" height="500" alt="">
+        </div>
+        <section class="guest-card" aria-labelledby="tieu-de-dang-nhap">
+            <div class="brand-logo mb-4" aria-hidden="true">3T</div>
+            <p class="text-secondary mb-2">Công ty TNHH 3T</p>
+            <h1 id="tieu-de-dang-nhap">Đăng nhập</h1>
+            <p class="text-secondary">Quản lý thiết bị điện tử thông minh</p>
+            <form method="post" class="mt-4">
+                {% csrf_token %}
+                {% include "truong_bieu_mau.html" %}
+                <button class="btn btn-primary w-100 mt-2" type="submit">
+                    Đăng nhập
+                </button>
+            </form>
+        </section>
+    </div>
+{% endblock %}

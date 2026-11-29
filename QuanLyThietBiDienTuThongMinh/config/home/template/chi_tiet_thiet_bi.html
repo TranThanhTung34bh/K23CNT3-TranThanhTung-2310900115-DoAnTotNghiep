@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ san_pham.ten_san_pham }}{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <div>
+            <a class="back-link" href="{% url 'home:thiet_bi' %}">Danh sách thiết bị</a>
+            <h1>{{ san_pham.ten_san_pham }}</h1>
+            <p class="text-secondary mb-0">{{ san_pham.ma_san_pham }} · {{ san_pham.get_trang_thai_display }}</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary btn-crud" href="{% url 'home:sua_thiet_bi' san_pham.pk %}">
+                Sửa thông tin
+            </a>
+            <a class="btn btn-primary" href="{% url 'home:them_phieu_nhap' %}?thiet_bi={{ san_pham.pk }}">
+                Nhập kho
+            </a>
+        </div>
+    </div>
+
+    <section class="panel detail-panel mb-4">
+        <div class="device-image">
+            {% with src=san_pham.anh_url %}
+                {% if src %}
+                    <img src="{{ src }}" alt="{{ san_pham.ten_san_pham }}">
+                {% else %}
+                    <span>Chưa có ảnh</span>
+                {% endif %}
+            {% endwith %}
+        </div>
+        <div>
+            <h2>Thông tin thiết bị</h2>
+            <dl class="details">
+                <dt>Danh mục</dt>
+                <dd>{{ san_pham.danh_muc }}</dd>
+                <dt>Nhà cung cấp</dt>
+                <dd>{{ san_pham.nha_cung_cap|default:"Chưa có" }}</dd>
+                <dt>Thương hiệu</dt>
+                <dd>{{ san_pham.thuong_hieu|default:"Chưa có" }}</dd>
+                <dt>Giá bán</dt>
+                <dd>{{ san_pham.gia|floatformat:"-2g" }} ₫</dd>
+                <dt>Tồn kho</dt>
+                <dd>{{ san_pham.so_luong|floatformat:"0g" }}</dd>
+                <dt>Trạng thái kho</dt>
+                <dd>
+                    <span class="status {{ san_pham.lop_trang_thai_ton_kho }}">
+                        {{ san_pham.trang_thai_ton_kho }}
+                    </span>
+                </dd>
+                <dt>Mô tả</dt>
+                <dd>{{ san_pham.mo_ta|default:"Chưa có"|linebreaksbr }}</dd>
+                <dt>Thông số kỹ thuật</dt>
+                <dd>{{ san_pham.thong_so_ky_thuat|default:"Chưa có"|linebreaksbr }}</dd>
+            </dl>
+            <a class="btn btn-outline-danger btn-crud" href="{% url 'home:xoa_thiet_bi' san_pham.pk %}">Xóa thiết bị</a>
+        </div>
+    </section>
+
+    {% if anh_san_pham %}
+        <section class="panel device-gallery mb-4">
+            <h2 class="mb-3">Ảnh sản phẩm</h2>
+            <div class="row g-3">
+                {% for anh in anh_san_pham %}
+                    <figure class="col-sm-6 col-xl-4 mb-0">
+                        {% with src=anh.anh_url %}
+                            {% if src %}
+                                <div class="device-image">
+                                    <img src="{{ src }}" alt="{{ anh.mo_ta|default:san_pham.ten_san_pham }}" loading="lazy">
+                                </div>
+                            {% else %}
+                                <p class="text-secondary mb-1">Chưa có tệp ảnh</p>
+                            {% endif %}
+                        {% endwith %}
+                        <figcaption>{{ anh.mo_ta|default:anh.duong_dan }}</figcaption>
+                    </figure>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="panel">
+        <div class="section-heading">
+            <h2>Lần nhập kho gần đây</h2>
+        </div>
+        {% include "bang_phieu_nhap.html" with danh_sach=phieu_nhap %}
+    </section>
+{% endblock %}

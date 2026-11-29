@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Nhập kho{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <h1>Lịch sử nhập kho</h1>
+        <a class="btn btn-primary" href="{% url 'home:them_phieu_nhap' %}">Tạo phiếu nhập</a>
+    </div>
+    <section class="panel" aria-label="Danh sách phiếu nhập">
+        {% include "bang_phieu_nhap.html" with danh_sach=trang %}
+        {% include "phan_trang.html" %}
+    </section>
+{% endblock %}

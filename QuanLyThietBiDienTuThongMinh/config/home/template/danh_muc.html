@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Danh mục{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <h1>Danh mục thiết bị</h1>
+    </div>
+    <section class="panel table-responsive" aria-label="Danh sách danh mục">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Tên danh mục</th>
+                    <th scope="col">Mô tả</th>
+                    <th scope="col" class="text-end">Số thiết bị</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dm in danh_muc %}
+                    <tr>
+                        <td>
+                            <a class="record-link" href="{% url 'home:thiet_bi' %}?danh_muc={{ dm.pk }}">
+                                {{ dm.ten_danh_muc }}
+                            </a>
+                        </td>
+                        <td>{{ dm.mo_ta|default:"—" }}</td>
+                        <td class="text-end">{{ dm.so_thiet_bi }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td class="empty-cell" colspan="3">Chưa có danh mục.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

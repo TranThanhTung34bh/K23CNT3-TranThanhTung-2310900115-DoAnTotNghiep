@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Quản lý thiết bị{% endblock %} | Công ty TNHH 3T</title>
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+            integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+            crossorigin="anonymous"
+        >
+        <link rel="stylesheet" href="{% static 'home/site.css' %}?v=20261129">
+    </head>
+    <body>
+        {% if request.tai_khoan %}
+            <div class="{% if request.tai_khoan.la_khach_hang %}customer-workspace{% else %}workspace{% endif %}">
+                {% if not request.tai_khoan.la_khach_hang %}
+                    {% include "dieu_huong.html" %}
+                {% endif %}
+                <div class="workspace-main">
+                    <header class="topbar">
+                        {% if request.tai_khoan.la_khach_hang %}
+                            {% include "dieu_huong_khach_hang.html" %}
+                        {% else %}
+                            <span>Quản lý thiết bị điện tử thông minh</span>
+                        {% endif %}
+                        <form method="post" action="{% url 'home:dang_xuat' %}">
+                            {% csrf_token %}
+                            {% if not request.tai_khoan.la_khach_hang %}
+                                <span class="account-name">{{ request.tai_khoan.ten_dang_nhap }}</span>
+                            {% endif %}
+                            <button class="btn btn-outline-secondary btn-sm" type="submit">
+                                Đăng xuất
+                            </button>
+                        </form>
+                    </header>
+                    <main class="content" id="noi-dung">
+                        {% include "thong_bao.html" %}
+                        {% block content %}{% endblock %}
+                    </main>
+                </div>
+            </div>
+        {% else %}
+            <main class="guest-layout" id="noi-dung">
+                {% block guest %}{% endblock %}
+            </main>
+        {% endif %}
+    </body>
+</html>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Xóa thiết bị{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <h1>Xóa thiết bị</h1>
+    </div>
+    <section class="panel form-panel">
+        <p>Bạn có muốn xóa <strong>{{ san_pham }}</strong> khỏi danh sách thiết bị?</p>
+        <p class="text-secondary">Thiết bị đã có lịch sử nhập kho hoặc đơn hàng sẽ được giữ lại.</p>
+        <form method="post" class="d-flex flex-wrap gap-2">
+            {% csrf_token %}
+            <button class="btn btn-danger btn-crud" type="submit">Xác nhận xóa</button>
+            <a class="btn btn-outline-secondary btn-crud" href="{% url 'home:chi_tiet_thiet_bi' san_pham.pk %}">Hủy</a>
+        </form>
+    </section>
+{% endblock %}

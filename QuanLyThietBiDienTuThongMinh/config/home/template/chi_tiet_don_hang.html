@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Đơn #{{ don.pk }}{% endblock %}
+
+{% block content %}
+    <div class="page-heading{% if request.tai_khoan.la_khach_hang %} customer-heading{% endif %}">
+        <div>
+            <a class="back-link" href="{% url 'home:don_hang' %}">
+                {% if request.tai_khoan.la_khach_hang %}
+                    Đơn hàng của tôi
+                {% else %}
+                    Danh sách đơn hàng
+                {% endif %}
+            </a>
+            <h1>Đơn #{{ don.pk }}</h1>
+            {% if request.tai_khoan.la_khach_hang %}
+                {% include "trang_thai_don_hang.html" %}
+            {% else %}
+                <p class="text-secondary mb-0">{{ don.get_trang_thai_display }}</p>
+            {% endif %}
+        </div>
+    </div>
+    <section class="panel form-panel mb-4">
+        <h2>Thông tin đơn hàng</h2>
+        <dl class="details mb-0">
+            <dt>Khách hàng</dt>
+            <dd>{{ don.khach_hang }}</dd>
+            <dt>Ngày đặt</dt>
+            <dd>{{ don.ngay_dat|date:"d/m/Y H:i"|default:"—" }}</dd>
+            <dt>Địa chỉ giao</dt>
+            <dd>{{ don.dia_chi_giao|default:"—" }}</dd>
+            {% if not request.tai_khoan.la_khach_hang %}
+                <dt>Ghi chú</dt>
+                <dd>{{ don.ghi_chu|default:"—" }}</dd>
+            {% endif %}
+            <dt>Tổng tiền</dt>
+            <dd class="fw-semibold">{{ don.tong_tien|floatformat:"-2g" }} ₫</dd>
+        </dl>
+    </section>
+    <section class="panel">
+        <div class="section-heading">
+            <h2>Thiết bị trong đơn</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Thiết bị</th>
+                        <th scope="col" class="text-end">Số lượng</th>
+                        <th scope="col" class="text-end">Đơn giá</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dong in chi_tiet %}
+                        <tr>
+                            <td>
+                                {% if request.tai_khoan.la_khach_hang %}
+                                    {{ dong.san_pham }}
+                                {% else %}
+                                    <a class="record-link" href="{% url 'home:chi_tiet_thiet_bi' dong.san_pham_id %}">
+                                        {{ dong.san_pham }}
+                                    </a>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">{{ dong.so_luong }}</td>
+                            <td class="text-end money">{{ dong.don_gia|floatformat:"-2g" }} ₫</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td class="empty-cell" colspan="3">Đơn hàng chưa có thiết bị.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

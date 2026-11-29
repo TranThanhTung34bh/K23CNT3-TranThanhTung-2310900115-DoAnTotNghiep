@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Hồ sơ của tôi{% endblock %}
+
+{% block content %}
+    <div class="page-heading customer-heading">
+        <div>
+            <h1>Hồ sơ của tôi</h1>
+            <p class="mb-0">Cập nhật thông tin liên hệ của bạn.</p>
+        </div>
+    </div>
+
+    <section class="panel form-panel customer-profile" aria-labelledby="thong-tin-lien-he">
+        <h2 id="thong-tin-lien-he">Thông tin liên hệ</h2>
+        <p class="text-secondary">Tài khoản {{ request.tai_khoan.ten_dang_nhap }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="customer-profile-fields">
+                {% include "truong_bieu_mau.html" %}
+            </div>
+            <button class="btn btn-primary" type="submit">Lưu thông tin</button>
+        </form>
+    </section>
+{% endblock %}

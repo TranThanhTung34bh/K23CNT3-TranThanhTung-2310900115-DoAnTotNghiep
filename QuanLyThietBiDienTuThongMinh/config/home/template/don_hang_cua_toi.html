@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Đơn hàng của tôi{% endblock %}
+
+{% block content %}
+    <div class="page-heading customer-heading">
+        <div>
+            <h1>Đơn hàng của tôi</h1>
+            <p class="mb-0">Xin chào, {{ request.tai_khoan.khach_hang.ho_ten }}.</p>
+        </div>
+    </div>
+
+    <dl class="stats-grid" aria-label="Tóm tắt đơn hàng">
+        <div class="stat-card">
+            <dt class="stat-label">Tất cả đơn</dt>
+            <dd class="mb-0"><strong>{{ tom_tat.tong_so|floatformat:"0g" }}</strong></dd>
+        </div>
+        <div class="stat-card stat-warning">
+            <dt class="stat-label">Chờ xác nhận</dt>
+            <dd class="mb-0"><strong>{{ tom_tat.cho_xac_nhan|floatformat:"0g" }}</strong></dd>
+        </div>
+        <div class="stat-card">
+            <dt class="stat-label">Hoàn thành</dt>
+            <dd class="mb-0"><strong>{{ tom_tat.hoan_thanh|floatformat:"0g" }}</strong></dd>
+        </div>
+        <div class="stat-card">
+            <dt class="stat-label">Đã hủy</dt>
+            <dd class="mb-0"><strong>{{ tom_tat.da_huy|floatformat:"0g" }}</strong></dd>
+        </div>
+    </dl>
+
+    <section aria-labelledby="lich-su-don-hang">
+        <h2 class="mb-3" id="lich-su-don-hang">Lịch sử đơn hàng</h2>
+        <form class="panel customer-filters mb-3" method="get" action="{% url 'home:don_hang' %}">
+            <div class="customer-filter-fields">
+                {% include "truong_bieu_mau.html" %}
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit">Tìm đơn</button>
+                <a class="btn btn-outline-secondary" href="{% url 'home:don_hang' %}">Bỏ lọc</a>
+            </div>
+        </form>
+
+        {% if trang %}
+            <ul class="customer-orders list-unstyled mb-0">
+                {% for don in trang %}
+                    <li class="panel customer-order">
+                        <div>
+                            <h3>Đơn #{{ don.pk }}</h3>
+                            <p class="text-secondary mb-0">Ngày đặt {{ don.ngay_dat|date:"d/m/Y H:i"|default:"—" }}</p>
+                        </div>
+                        <div class="customer-order-summary">
+                            {% include "trang_thai_don_hang.html" %}
+                            <strong class="money">{{ don.tong_tien|floatformat:"-2g" }} ₫</strong>
+                        </div>
+                        <a class="btn btn-outline-secondary" href="{% url 'home:chi_tiet_don_hang' don.pk %}" aria-label="Xem chi tiết đơn #{{ don.pk }}">
+                            Xem chi tiết
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% include "phan_trang.html" %}
+        {% else %}
+            <p class="panel customer-empty mb-0">
+                {% if form.errors %}
+                    Kiểm tra lại thông tin tìm kiếm.
+                {% elif tom_tat.tong_so %}
+                    Không tìm thấy đơn hàng phù hợp.
+                {% else %}
+                    Bạn chưa có đơn hàng nào.
+                {% endif %}
+            </p>
+        {% endif %}
+    </section>
+{% endblock %}

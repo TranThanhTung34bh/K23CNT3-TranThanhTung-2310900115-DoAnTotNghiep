@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Khách hàng{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <h1>Khách hàng</h1>
+    </div>
+    <section class="panel table-responsive" aria-label="Danh sách khách hàng">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Họ tên</th>
+                    <th scope="col">Điện thoại</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Địa chỉ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for khach in khach_hang %}
+                    <tr>
+                        <td class="fw-semibold">{{ khach.ho_ten }}</td>
+                        <td>{{ khach.so_dien_thoai|default:"—" }}</td>
+                        <td>{{ khach.email|default:"—" }}</td>
+                        <td>{{ khach.dia_chi|default:"—" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td class="empty-cell" colspan="4">Chưa có khách hàng.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

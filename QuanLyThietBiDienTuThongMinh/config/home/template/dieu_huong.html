@@ -1,0 +1,38 @@
+{% with page=request.resolver_match.url_name %}
+    <aside class="sidebar">
+        <a class="brand" href="{% url 'home:trang_chu' %}">
+            <span class="brand-logo" aria-hidden="true">3T</span>
+            <span>Công ty TNHH 3T</span>
+        </a>
+        <nav class="sidebar-links" aria-label="Điều hướng chính">
+            {% if not request.tai_khoan.la_khach_hang %}
+                <a href="{% url 'home:trang_chu' %}" {% if page == 'trang_chu' %}aria-current="page"{% endif %}>
+                    Tổng quan
+                </a>
+                <a href="{% url 'home:bao_cao' %}" {% if page == 'bao_cao' %}aria-current="page"{% endif %}>
+                    Báo cáo
+                </a>
+                <a href="{% url 'home:thiet_bi' %}" {% if 'thiet_bi' in page %}aria-current="page"{% endif %}>
+                    Thiết bị
+                </a>
+                <a href="{% url 'home:danh_muc' %}" {% if page == 'danh_muc' %}aria-current="page"{% endif %}>
+                    Danh mục
+                </a>
+                <a href="{% url 'home:nha_cung_cap' %}" {% if page == 'nha_cung_cap' %}aria-current="page"{% endif %}>
+                    Nhà cung cấp
+                </a>
+                <a href="{% url 'home:nhap_kho' %}" {% if page == 'nhap_kho' or page == 'them_phieu_nhap' %}aria-current="page"{% endif %}>
+                    Nhập kho
+                </a>
+            {% endif %}
+            <a href="{% url 'home:don_hang' %}" {% if 'don_hang' in page %}aria-current="page"{% endif %}>
+                Đơn hàng
+            </a>
+            {% if not request.tai_khoan.la_khach_hang %}
+                <a href="{% url 'home:khach_hang' %}" {% if page == 'khach_hang' %}aria-current="page"{% endif %}>
+                    Khách hàng
+                </a>
+            {% endif %}
+        </nav>
+    </aside>
+{% endwith %}
