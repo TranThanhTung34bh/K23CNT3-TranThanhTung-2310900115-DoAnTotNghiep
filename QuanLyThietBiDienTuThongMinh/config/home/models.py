@@ -116,8 +116,8 @@ class TaiKhoan(BangMySQL):
 
 class SanPham(BangMySQL):
     class TrangThai(models.TextChoices):
-        DANG_BAN = 'dang_ban', 'Đang bán'
-        NGUNG_BAN = 'ngung_ban', 'Ngừng bán'
+        DANG_BAN = 'dang_ban', 'Được xuất'
+        NGUNG_BAN = 'ngung_ban', 'Ngừng xuất'
 
     ma_san_pham = models.CharField('Mã thiết bị', max_length=30, unique=True)
     ten_san_pham = models.CharField('Tên thiết bị', max_length=180)
@@ -129,7 +129,7 @@ class SanPham(BangMySQL):
     mo_ta = models.TextField('Mô tả', blank=True, null=True)
     thong_so_ky_thuat = models.TextField('Thông số kỹ thuật', blank=True, null=True)
     gia = models.DecimalField(
-        'Giá bán (₫)', max_digits=15, decimal_places=2, validators=[MinValueValidator(0)],
+        'Đơn giá xuất (₫)', max_digits=15, decimal_places=2, validators=[MinValueValidator(0)],
     )
     so_luong = models.IntegerField(
         'Tồn đầu kỳ', default=0,
@@ -188,6 +188,12 @@ class DonHang(BangMySQL):
         HOAN_THANH = 'hoan_thanh', 'Hoàn thành'
         DA_HUY = 'da_huy', 'Đã hủy'
 
+    NHAN_TRANG_THAI_XUAT = {
+        TrangThai.CHO_XAC_NHAN: 'Chờ xuất',
+        TrangThai.HOAN_THANH: 'Đã xuất',
+        TrangThai.DA_HUY: TrangThai.DA_HUY.label,
+    }
+
     khach_hang = models.ForeignKey(KhachHang, models.PROTECT)
     ngay_dat = models.DateTimeField(null=True)
     tong_tien = models.DecimalField(max_digits=15, decimal_places=2)
@@ -199,6 +205,10 @@ class DonHang(BangMySQL):
         db_table = 'don_hang'
         ordering = ['-ngay_dat', '-pk']
 
+    @property
+    def trang_thai_phieu_xuat(self):
+        return self.NHAN_TRANG_THAI_XUAT.get(self.trang_thai, self.get_trang_thai_display())
+
 
 class ChiTietDonHang(BangMySQL):
     don_hang = models.ForeignKey(DonHang, models.CASCADE)
@@ -208,6 +218,10 @@ class ChiTietDonHang(BangMySQL):
 
     class Meta(BangMySQL.Meta):
         db_table = 'chi_tiet_don_hang'
+
+    @property
+    def thanh_tien(self):
+        return self.so_luong * self.don_gia
 
 
 class PhieuNhap(BangMySQL):
@@ -225,3 +239,7 @@ class PhieuNhap(BangMySQL):
     class Meta(BangMySQL.Meta):
         db_table = 'phieu_nhap'
         ordering = ['-ngay_nhap', '-pk']
+
+    @property
+    def thanh_tien(self):
+        return self.so_luong_nhap * self.gia_nhap

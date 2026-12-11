@@ -8,6 +8,17 @@
         <a class="btn btn-primary" href="{% url 'home:them_phieu_nhap' %}">Tạo phiếu nhập</a>
     </div>
     <section class="panel" aria-label="Danh sách phiếu nhập">
+        <form class="filters" method="get">
+            <div>
+                <label class="form-label" for="tim-phieu-nhap">Tìm phiếu nhập</label>
+                <input class="form-control" id="tim-phieu-nhap" name="q" value="{{ tu_khoa }}" placeholder="Mã phiếu, thiết bị hoặc nhà cung cấp">
+            </div>
+            {% include "truong_bieu_mau.html" %}
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Tìm kiếm</button>
+                <a class="btn btn-outline-secondary" href="{% url 'home:nhap_kho' %}">Bỏ lọc</a>
+            </div>
+        </form>
         {% include "bang_phieu_nhap.html" with danh_sach=trang %}
         {% include "phan_trang.html" %}
     </section>

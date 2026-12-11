@@ -1,3 +1,7 @@
 <span class="status {% if don.trang_thai == 'hoan_thanh' %}status-green{% elif don.trang_thai == 'cho_xac_nhan' %}status-warning{% endif %}">
-    {{ don.get_trang_thai_display }}
+    {% if hien_thi_phieu_xuat %}
+        {{ don.trang_thai_phieu_xuat }}
+    {% else %}
+        {{ don.get_trang_thai_display }}
+    {% endif %}
 </span>

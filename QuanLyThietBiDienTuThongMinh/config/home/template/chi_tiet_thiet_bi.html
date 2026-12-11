@@ -16,6 +16,11 @@
             <a class="btn btn-primary" href="{% url 'home:them_phieu_nhap' %}?thiet_bi={{ san_pham.pk }}">
                 Nhập kho
             </a>
+            {% if san_pham.trang_thai == 'dang_ban' and san_pham.so_luong > 0 %}
+                <a class="btn btn-outline-primary btn-crud" href="{% url 'home:them_don_hang' %}?thiet_bi={{ san_pham.pk }}">
+                    Xuất kho
+                </a>
+            {% endif %}
         </div>
     </div>
 
@@ -38,7 +43,7 @@
                 <dd>{{ san_pham.nha_cung_cap|default:"Chưa có" }}</dd>
                 <dt>Thương hiệu</dt>
                 <dd>{{ san_pham.thuong_hieu|default:"Chưa có" }}</dd>
-                <dt>Giá bán</dt>
+                <dt>Đơn giá xuất</dt>
                 <dd>{{ san_pham.gia|floatformat:"-2g" }} ₫</dd>
                 <dt>Tồn kho</dt>
                 <dd>{{ san_pham.so_luong|floatformat:"0g" }}</dd>
@@ -59,7 +64,7 @@
 
     {% if anh_san_pham %}
         <section class="panel device-gallery mb-4">
-            <h2 class="mb-3">Ảnh sản phẩm</h2>
+            <h2 class="mb-3">Ảnh thiết bị</h2>
             <div class="row g-3">
                 {% for anh in anh_san_pham %}
                     <figure class="col-sm-6 col-xl-4 mb-0">
@@ -79,10 +84,42 @@
         </section>
     {% endif %}
 
-    <section class="panel">
+    <section class="panel mb-4">
         <div class="section-heading">
             <h2>Lần nhập kho gần đây</h2>
         </div>
         {% include "bang_phieu_nhap.html" with danh_sach=phieu_nhap %}
+    </section>
+    <section class="panel" aria-labelledby="lich-su-xuat">
+        <div class="section-heading">
+            <h2 id="lich-su-xuat">Phiếu đã xuất gần đây</h2>
+            <a href="{% url 'home:don_hang' %}?thiet_bi={{ san_pham.pk }}&amp;trang_thai=hoan_thanh">Xem lịch sử xuất</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Phiếu xuất</th>
+                        <th scope="col">Khách hàng nhận thiết bị</th>
+                        <th scope="col">Ngày lập</th>
+                        <th scope="col" class="text-end">Số lượng xuất</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for don in phieu_xuat %}
+                        <tr>
+                            <td><a class="record-link" href="{% url 'home:chi_tiet_don_hang' don.pk %}">Phiếu #{{ don.pk }}</a></td>
+                            <td>{{ don.khach_hang }}</td>
+                            <td>{{ don.ngay_dat|date:"d/m/Y H:i"|default:"—" }}</td>
+                            <td class="text-end">{{ don.so_luong_xuat|floatformat:"0g" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td class="empty-cell" colspan="4">Thiết bị chưa có phiếu đã xuất.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </section>
 {% endblock %}

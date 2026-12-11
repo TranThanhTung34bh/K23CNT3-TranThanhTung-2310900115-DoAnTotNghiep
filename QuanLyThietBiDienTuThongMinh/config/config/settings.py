@@ -49,8 +49,8 @@ DATABASES = {
         'NAME': 'quanly_thietbi_3t',
         'HOST': os.environ.get('MYSQL_HOST', '127.0.0.1'),
         'PORT': os.environ.get('MYSQL_PORT', '3306'),
-        'USER': os.environ.get('MYSQL_USER', ''),
-        'PASSWORD': os.environ.get('MYSQL_PASSWORD', '12345'),
+        'USER': os.environ.get('MYSQL_USER') or 'root',
+        'PASSWORD': os.environ.get('MYSQL_PASSWORD', ''),
         'OPTIONS': {
             'use_pure': True,
             'charset': 'utf8mb4',

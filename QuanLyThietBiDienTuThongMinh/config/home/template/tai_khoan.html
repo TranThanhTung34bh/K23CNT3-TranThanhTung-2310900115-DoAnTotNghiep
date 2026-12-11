@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Tài khoản nhân viên{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <div>
+            <h1>Tài khoản nhân viên</h1>
+            <p class="text-secondary mb-0">Quản lý quyền và trạng thái đăng nhập nội bộ.</p>
+        </div>
+        <a class="btn btn-primary btn-crud" href="{% url 'home:them_tai_khoan' %}">Thêm tài khoản</a>
+    </div>
+    <section class="panel table-responsive" aria-label="Danh sách tài khoản nội bộ">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Tên đăng nhập</th>
+                    <th scope="col">Vai trò</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col" class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tk in tai_khoan %}
+                    <tr>
+                        <td>{{ tk.ten_dang_nhap }}</td>
+                        <td>{% if tk.vai_tro == 'admin' %}Admin{% else %}Nhân viên{% endif %}</td>
+                        <td>{% if tk.hoat_dong %}Hoạt động{% else %}Đã khóa{% endif %}</td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-primary btn-sm btn-crud" href="{% url 'home:sua_tai_khoan' tk.pk %}">Sửa / khóa</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td class="empty-cell" colspan="4">Chưa có tài khoản nội bộ.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

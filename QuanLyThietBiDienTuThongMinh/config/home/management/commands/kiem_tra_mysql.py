@@ -14,7 +14,8 @@ class Command(BaseCommand):
             for model in apps.get_app_config('home').get_models():
                 bang = model._meta.db_table
                 model.objects.order_by('pk').first()
-                so_ban_ghi[bang] = model.objects.count()
+                if bang not in so_ban_ghi:
+                    so_ban_ghi[bang] = model._base_manager.count()
         except (DatabaseError, ImproperlyConfigured) as exc:
             raise CommandError(f'Kiểm tra MySQL thất bại. {exc}') from exc
 

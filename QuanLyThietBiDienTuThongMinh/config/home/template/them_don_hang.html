@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Lập phiếu xuất kho{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <div>
+            <a class="back-link" href="{% url 'home:don_hang' %}">Danh sách phiếu xuất</a>
+            <h1>Lập phiếu xuất kho</h1>
+        </div>
+    </div>
+
+    <section class="panel form-panel">
+        <form method="post" data-order-form>
+            {% csrf_token %}
+            {% include "truong_bieu_mau.html" %}
+
+            <h2>Thiết bị cần xuất</h2>
+            <p class="text-secondary">Phiếu lưu đơn giá tại lúc lập. Tồn kho chỉ giảm khi xác nhận xuất.</p>
+            {{ dong_hang.management_form }}
+            {% if dong_hang.non_form_errors %}
+                <div role="alert" class="alert alert-danger">{{ dong_hang.non_form_errors }}</div>
+            {% endif %}
+            <div data-order-lines>
+                {% for dong in dong_hang %}
+                    {% include "dong_don_hang.html" with form=dong only %}
+                {% endfor %}
+            </div>
+            <template data-order-line-template>
+                {% include "dong_don_hang.html" with form=dong_hang.empty_form only %}
+            </template>
+            <button type="button" class="btn btn-outline-primary btn-crud mb-3" data-add-order-line hidden>
+                Thêm dòng thiết bị
+            </button>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary btn-crud" type="submit">Lưu phiếu chờ xuất</button>
+                <a class="btn btn-outline-secondary btn-crud" href="{% url 'home:don_hang' %}">Quay lại</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

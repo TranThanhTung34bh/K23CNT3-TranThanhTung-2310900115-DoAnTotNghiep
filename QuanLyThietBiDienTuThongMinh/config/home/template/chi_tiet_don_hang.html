@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Đơn #{{ don.pk }}{% endblock %}
+{% block title %}{% if request.tai_khoan.la_khach_hang %}Đơn{% else %}Phiếu xuất{% endif %} #{{ don.pk }}{% endblock %}
 
 {% block content %}
     <div class="page-heading{% if request.tai_khoan.la_khach_hang %} customer-heading{% endif %}">
@@ -9,23 +9,23 @@
                 {% if request.tai_khoan.la_khach_hang %}
                     Đơn hàng của tôi
                 {% else %}
-                    Danh sách đơn hàng
+                    Danh sách phiếu xuất
                 {% endif %}
             </a>
-            <h1>Đơn #{{ don.pk }}</h1>
+            <h1>{% if request.tai_khoan.la_khach_hang %}Đơn{% else %}Phiếu xuất{% endif %} #{{ don.pk }}</h1>
             {% if request.tai_khoan.la_khach_hang %}
                 {% include "trang_thai_don_hang.html" %}
             {% else %}
-                <p class="text-secondary mb-0">{{ don.get_trang_thai_display }}</p>
+                {% include "trang_thai_don_hang.html" with hien_thi_phieu_xuat=True %}
             {% endif %}
         </div>
     </div>
     <section class="panel form-panel mb-4">
-        <h2>Thông tin đơn hàng</h2>
+        <h2>{% if request.tai_khoan.la_khach_hang %}Thông tin đơn hàng{% else %}Thông tin phiếu xuất{% endif %}</h2>
         <dl class="details mb-0">
             <dt>Khách hàng</dt>
             <dd>{{ don.khach_hang }}</dd>
-            <dt>Ngày đặt</dt>
+            <dt>{% if request.tai_khoan.la_khach_hang %}Ngày đặt{% else %}Ngày lập phiếu{% endif %}</dt>
             <dd>{{ don.ngay_dat|date:"d/m/Y H:i"|default:"—" }}</dd>
             <dt>Địa chỉ giao</dt>
             <dd>{{ don.dia_chi_giao|default:"—" }}</dd>
@@ -37,9 +37,24 @@
             <dd class="fw-semibold">{{ don.tong_tien|floatformat:"-2g" }} ₫</dd>
         </dl>
     </section>
+    {% if co_the_xu_ly %}
+        <section class="panel form-panel mb-4">
+            <h2>Xác nhận thiết bị rời kho</h2>
+            <p class="text-secondary">Hệ thống kiểm tra lại số lượng trước khi trừ tồn. Hủy phiếu chờ xuất sẽ giữ nguyên tồn kho.</p>
+            <form method="post" action="{% url 'home:cap_nhat_don_hang' don.pk %}" class="d-flex flex-wrap gap-2">
+                {% csrf_token %}
+                <button class="btn btn-primary btn-crud" name="trang_thai" value="hoan_thanh" type="submit">
+                    Xác nhận xuất kho
+                </button>
+                <button class="btn btn-outline-danger btn-crud" name="trang_thai" value="da_huy" type="submit">
+                    Hủy phiếu
+                </button>
+            </form>
+        </section>
+    {% endif %}
     <section class="panel">
         <div class="section-heading">
-            <h2>Thiết bị trong đơn</h2>
+            <h2>{% if request.tai_khoan.la_khach_hang %}Thiết bị trong đơn{% else %}Thiết bị trên phiếu xuất{% endif %}</h2>
         </div>
         <div class="table-responsive">
             <table class="table align-middle">
@@ -48,6 +63,7 @@
                         <th scope="col">Thiết bị</th>
                         <th scope="col" class="text-end">Số lượng</th>
                         <th scope="col" class="text-end">Đơn giá</th>
+                        <th scope="col" class="text-end">Thành tiền</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -64,10 +80,11 @@
                             </td>
                             <td class="text-end">{{ dong.so_luong }}</td>
                             <td class="text-end money">{{ dong.don_gia|floatformat:"-2g" }} ₫</td>
+                            <td class="text-end money">{{ dong.thanh_tien|floatformat:"-2g" }} ₫</td>
                         </tr>
                     {% empty %}
                         <tr>
-                            <td class="empty-cell" colspan="3">Đơn hàng chưa có thiết bị.</td>
+                            <td class="empty-cell" colspan="4">Chưa có thiết bị.</td>
                         </tr>
                     {% endfor %}
                 </tbody>

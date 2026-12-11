@@ -5,8 +5,19 @@
 {% block content %}
     <div class="page-heading">
         <h1>Khách hàng</h1>
+        <a class="btn btn-primary btn-crud" href="{% url 'home:them_danh_ba' 'khach-hang' %}">Thêm khách hàng</a>
     </div>
     <section class="panel table-responsive" aria-label="Danh sách khách hàng">
+        <form class="filters" method="get">
+            <div>
+                <label class="form-label" for="tim-khach-hang">Tìm theo tên hoặc điện thoại</label>
+                <input class="form-control" id="tim-khach-hang" name="q" value="{{ tu_khoa }}">
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Tìm</button>
+                <a class="btn btn-outline-secondary" href="{% url 'home:khach_hang' %}">Bỏ lọc</a>
+            </div>
+        </form>
         <table class="table align-middle">
             <thead>
                 <tr>
@@ -14,6 +25,7 @@
                     <th scope="col">Điện thoại</th>
                     <th scope="col">Email</th>
                     <th scope="col">Địa chỉ</th>
+                    <th scope="col" class="text-end">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -23,10 +35,11 @@
                         <td>{{ khach.so_dien_thoai|default:"—" }}</td>
                         <td>{{ khach.email|default:"—" }}</td>
                         <td>{{ khach.dia_chi|default:"—" }}</td>
+                        <td class="text-end"><a class="btn btn-outline-primary btn-sm btn-crud" href="{% url 'home:sua_danh_ba' 'khach-hang' khach.pk %}">Sửa</a></td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td class="empty-cell" colspan="4">Chưa có khách hàng.</td>
+                        <td class="empty-cell" colspan="5">Không có khách hàng phù hợp.</td>
                     </tr>
                 {% endfor %}
             </tbody>

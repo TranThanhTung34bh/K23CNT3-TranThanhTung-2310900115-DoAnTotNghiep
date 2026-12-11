@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Phiếu nhập #{{ phieu.pk }}{% endblock %}
+
+{% block content %}
+    <div class="page-heading">
+        <div>
+            <a class="back-link" href="{% url 'home:nhap_kho' %}">Lịch sử nhập kho</a>
+            <h1>Phiếu nhập #{{ phieu.pk }}</h1>
+            <p class="text-secondary mb-0">{{ phieu.ngay_nhap|date:"d/m/Y H:i"|default:"Chưa có ngày nhập" }}</p>
+        </div>
+        <a class="btn btn-primary btn-crud" href="{% url 'home:them_phieu_nhap' %}?thiet_bi={{ phieu.san_pham_id }}">
+            Nhập thêm thiết bị này
+        </a>
+    </div>
+
+    <section class="panel form-panel">
+        <h2>Thông tin phiếu nhập</h2>
+        <dl class="details mb-0">
+            <dt>Thiết bị</dt>
+            <dd>
+                <a class="record-link" href="{% url 'home:chi_tiet_thiet_bi' phieu.san_pham_id %}">
+                    {{ phieu.san_pham }}
+                </a>
+            </dd>
+            <dt>Nhà cung cấp</dt>
+            <dd>
+                <a class="record-link" href="{% url 'home:nhap_kho' %}?nha_cung_cap={{ phieu.nha_cung_cap_id }}">
+                    {{ phieu.nha_cung_cap }}
+                </a>
+            </dd>
+            <dt>Số lượng nhập</dt>
+            <dd>{{ phieu.so_luong_nhap|floatformat:"0g" }}</dd>
+            <dt>Đơn giá nhập</dt>
+            <dd>{{ phieu.gia_nhap|floatformat:"-2g" }} ₫</dd>
+            <dt>Thành tiền</dt>
+            <dd class="fw-semibold">{{ phieu.thanh_tien|floatformat:"-2g" }} ₫</dd>
+            <dt>Ghi chú</dt>
+            <dd>{{ phieu.ghi_chu|default:"—"|linebreaksbr }}</dd>
+        </dl>
+    </section>
+{% endblock %}

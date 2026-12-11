@@ -1,13 +1,14 @@
 import logging
 
 from django.core.exceptions import PermissionDenied
-from django.db import OperationalError, ProgrammingError
+from django.db import InterfaceError, OperationalError, ProgrammingError
 from django.shortcuts import redirect, render
 from django.utils.crypto import constant_time_compare, salted_hmac
 
 from .models import TaiKhoan
 
 logger = logging.getLogger(__name__)
+LOI_MYSQL = (InterfaceError, OperationalError, ProgrammingError)
 
 
 def dau_phien(tai_khoan):
@@ -34,7 +35,7 @@ class TaiKhoanMiddleware:
 
         try:
             tai_khoan = TaiKhoan.duoc_dang_nhap().filter(pk=ma_tai_khoan).first()
-        except (OperationalError, ProgrammingError):
+        except LOI_MYSQL:
             logger.exception('Lỗi MySQL khi kiểm tra phiên đăng nhập.')
             return render(request, 'loi_co_so_du_lieu.html', status=503)
 
@@ -54,7 +55,7 @@ class TaiKhoanMiddleware:
         return None
 
     def process_exception(self, request, exception):
-        if isinstance(exception, (OperationalError, ProgrammingError)):
+        if isinstance(exception, LOI_MYSQL):
             if request.resolver_match.namespace == 'home':
                 logger.error('Lỗi MySQL khi xử lý trang.', exc_info=exception)
                 return render(request, 'loi_co_so_du_lieu.html', status=503)

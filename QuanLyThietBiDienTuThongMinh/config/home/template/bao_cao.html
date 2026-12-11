@@ -1,93 +1,210 @@
 {% extends "base.html" %}
+{% load dinh_dang_bao_cao %}
 
-{% block title %}Báo cáo thống kê{% endblock %}
+{% block title %}Báo cáo nhập, xuất và tồn kho{% endblock %}
 
 {% block content %}
-    <div class="page-heading dashboard-heading">
+    <header class="page-heading dashboard-heading report-heading">
         <div>
-            <h1>Báo cáo thống kê</h1>
-            <p class="text-secondary mb-0">
-                Tổng hợp tồn kho, đơn hàng, doanh thu và hoạt động nhập kho.
+            <h1>Báo cáo nhập, xuất và tồn kho</h1>
+            <p class="report-period mb-0">
+                {% if form.errors %}
+                    Khoảng ngày chưa hợp lệ
+                {% elif ky_bao_cao.tu_ngay and ky_bao_cao.den_ngay %}
+                    {{ ky_bao_cao.tu_ngay|date:"d/m/Y" }} – {{ ky_bao_cao.den_ngay|date:"d/m/Y" }}
+                {% elif ky_bao_cao.tu_ngay %}
+                    Từ {{ ky_bao_cao.tu_ngay|date:"d/m/Y" }}
+                {% elif ky_bao_cao.den_ngay %}
+                    Đến {{ ky_bao_cao.den_ngay|date:"d/m/Y" }}
+                {% else %}
+                    Toàn bộ thời gian
+                {% endif %}
             </p>
         </div>
-        <a class="btn btn-outline-primary btn-crud" href="{% url 'home:thiet_bi' %}">Quản lý thiết bị</a>
-    </div>
+        {% if not form.errors %}
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-light" href="{% querystring xuat='nhap-hang' %}">Tải CSV nhập kho</a>
+                <a class="btn btn-light" href="{% querystring xuat='xuat-kho' %}">Tải CSV xuất kho</a>
+            </div>
+        {% endif %}
+    </header>
 
-    <form class="panel filters mb-4" method="get">
-        {% include "truong_bieu_mau.html" %}
-        <div class="filter-actions">
-            <button class="btn btn-primary btn-crud" type="submit">Xem báo cáo</button>
-            <a class="btn btn-outline-secondary btn-crud" href="{% url 'home:bao_cao' %}">Xóa lọc</a>
-        </div>
-    </form>
-
-    <section aria-labelledby="bao-cao-don-hang">
-        <div class="section-heading">
-            <div>
-                <h2 id="bao-cao-don-hang">Kết quả kinh doanh</h2>
-                <p class="text-secondary mb-0">Doanh thu chỉ tính các đơn đã hoàn thành.</p>
-            </div>
-        </div>
-        <div class="stats-grid mb-4">
-            <div class="stat-card">
-                <span class="stat-label">Tổng đơn hàng</span>
-                <strong>{{ thong_ke_don.tong_don|floatformat:"0g" }}</strong>
-            </div>
-            <div class="stat-card stat-warning">
-                <span class="stat-label">Chờ xác nhận</span>
-                <strong>{{ thong_ke_don.cho_xac_nhan|floatformat:"0g" }}</strong>
-            </div>
-            <div class="stat-card">
-                <span class="stat-label">Đơn hoàn thành</span>
-                <strong>{{ thong_ke_don.hoan_thanh|floatformat:"0g" }}</strong>
-            </div>
-            <div class="stat-card stat-critical">
-                <span class="stat-label">Đơn đã hủy</span>
-                <strong>{{ thong_ke_don.da_huy|floatformat:"0g" }}</strong>
-            </div>
-            <div class="stat-card">
-                <span class="stat-label">Doanh thu hoàn thành</span>
-                <strong>{{ thong_ke_don.doanh_thu|floatformat:"0g" }} ₫</strong>
-            </div>
-            <div class="stat-card">
-                <span class="stat-label">Thiết bị đã bán</span>
-                <strong>{{ so_luong_da_ban|floatformat:"0g" }}</strong>
-            </div>
-        </div>
+    <section class="panel report-filters" aria-label="Khoảng thời gian báo cáo">
+        <nav class="report-periods" aria-label="Chọn nhanh khoảng thời gian">
+            <a href="{% url 'home:bao_cao' %}"{% if not form.errors and not ky_bao_cao.tu_ngay and not ky_bao_cao.den_ngay %} aria-current="true"{% endif %}>
+                Toàn bộ
+            </a>
+            {% for so_ngay, bat_dau in ky_nhanh %}
+                <a href="{% url 'home:bao_cao' %}?tu_ngay={{ bat_dau|date:'Y-m-d' }}&amp;den_ngay={{ hom_nay|date:'Y-m-d' }}"{% if ky_bao_cao.tu_ngay == bat_dau and ky_bao_cao.den_ngay == hom_nay %} aria-current="true"{% endif %}>
+                    {{ so_ngay }} ngày
+                </a>
+            {% endfor %}
+        </nav>
+        <form method="get">
+            {% include "truong_bieu_mau.html" %}
+            <button class="btn btn-primary" type="submit">Áp dụng khoảng ngày</button>
+        </form>
+        <p class="report-note">Nhập kho lọc theo ngày nhập. Xuất kho lọc theo ngày lập phiếu. Tồn kho hiển thị số lượng hiện tại.</p>
     </section>
 
-    <section aria-labelledby="bao-cao-kho">
-        <div class="section-heading">
-            <div>
-                <h2 id="bao-cao-kho">Tồn kho và nhập hàng</h2>
-                <p class="text-secondary mb-0">Ngưỡng cảnh báo tồn kho là dưới {{ nguong_canh_bao_ton }} thiết bị.</p>
+    <nav class="report-jump" aria-label="Các phần báo cáo">
+        {% if not form.errors %}
+            <a href="#ban-theo-thiet-bi">Xuất theo thiết bị</a>
+            <a href="#nhap-theo-nha-cung-cap">Nhập theo nhà cung cấp</a>
+        {% endif %}
+        <a href="#bao-cao-kho">Tồn kho hiện tại</a>
+    </nav>
+
+    {% if not form.errors %}
+        <section class="report-metrics" id="bao-cao-don-hang" aria-label="Số liệu nhập xuất trong kỳ">
+            <div class="report-metric report-metric-primary">
+                <span>Số lượng nhập</span>
+                <strong>{{ thong_ke_nhap.so_da_nhap|floatformat:"0g" }}</strong>
             </div>
+            <div class="report-metric">
+                <span>Số lượng đã xuất</span>
+                <strong>{{ so_luong_da_ban|floatformat:"0g" }}</strong>
+            </div>
+            <div class="report-metric">
+                <span>Phiếu chờ xuất</span>
+                <strong>{{ thong_ke_don.cho_xac_nhan|floatformat:"0g" }}</strong>
+            </div>
+            <div class="report-metric">
+                <span>Giá trị thiết bị đã xuất</span>
+                <strong>{{ thong_ke_don.doanh_thu|tien_vnd }} ₫</strong>
+            </div>
+        </section>
+
+        <div class="report-charts">
+            <section class="panel" aria-labelledby="ban-theo-thiet-bi">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="ban-theo-thiet-bi">Thiết bị xuất nhiều nhất</h2>
+                        <p class="report-note">Số lượng từ các phiếu đã xác nhận xuất, tối đa 10 mã thiết bị.</p>
+                    </div>
+                </div>
+                {% if ban_theo_thiet_bi %}
+                    {% with muc_cao_nhat=ban_theo_thiet_bi.0.so_da_ban %}
+                        <ol class="report-bars">
+                            {% for dong in ban_theo_thiet_bi %}
+                                <li>
+                                    <div class="report-bar-heading">
+                                        <a class="record-link" href="{% url 'home:chi_tiet_thiet_bi' dong.san_pham_id %}">
+                                            {{ dong.san_pham__ten_san_pham }}
+                                        </a>
+                                        <strong>{{ dong.so_da_ban|floatformat:"0g" }} chiếc</strong>
+                                    </div>
+                                    <div class="report-track" aria-hidden="true">
+                                        <span style="--bar-width: {% widthratio dong.so_da_ban muc_cao_nhat 100 %}%"></span>
+                                    </div>
+                                    <div class="report-bar-meta">
+                                        <span>{{ dong.san_pham__ma_san_pham }}</span>
+                                        <span>{{ dong.thanh_tien|tien_vnd }} ₫</span>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    {% endwith %}
+                {% else %}
+                    <p class="report-empty">Chưa có thiết bị thuộc phiếu đã xuất trong kỳ.</p>
+                {% endif %}
+            </section>
+
+            <section class="panel" aria-labelledby="trang-thai-don">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="trang-thai-don">Trạng thái phiếu xuất</h2>
+                        <p class="report-note">Tỷ lệ trên tổng số phiếu lập trong kỳ.</p>
+                    </div>
+                </div>
+                {% if thong_ke_don.tong_don %}
+                    <ul class="report-bars report-order-bars">
+                        {% for nhan, so_don, lop_mau in trang_thai_don %}
+                            <li class="{{ lop_mau }}">
+                                <div class="report-bar-heading">
+                                    <span>{{ nhan }}</span>
+                                    <strong>{{ so_don|floatformat:"0g" }} phiếu · {% widthratio so_don thong_ke_don.tong_don 100 %}%</strong>
+                                </div>
+                                <div class="report-track" aria-hidden="true">
+                                    <span style="--bar-width: {% widthratio so_don thong_ke_don.tong_don 100 %}%"></span>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="report-empty">Chưa có phiếu xuất trong kỳ.</p>
+                {% endif %}
+            </section>
         </div>
-        <div class="stats-grid mb-4">
-            <a class="stat-card" href="{% url 'home:thiet_bi' %}">
-                <span class="stat-label">Mã thiết bị</span>
+
+        <section class="panel report-section" aria-labelledby="nhap-theo-nha-cung-cap">
+            <div class="section-heading">
+                <div>
+                    <h2 id="nhap-theo-nha-cung-cap">Nhập hàng theo nhà cung cấp</h2>
+                    <p class="report-note">Tối đa 10 nhà cung cấp theo tiền hàng nhập.</p>
+                </div>
+                <span class="report-summary">
+                    {{ thong_ke_nhap.so_phieu|floatformat:"0g" }} phiếu · {{ thong_ke_nhap.so_da_nhap|floatformat:"0g" }} thiết bị
+                </span>
+            </div>
+            <div class="table-responsive" role="region" aria-label="Số liệu nhập hàng theo nhà cung cấp" tabindex="0">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nhà cung cấp</th>
+                            <th scope="col" class="text-end">Số phiếu</th>
+                            <th scope="col" class="text-end">Đã nhập</th>
+                            <th scope="col" class="text-end">Tiền hàng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dong in nhap_theo_nha_cung_cap %}
+                            <tr>
+                                <td>
+                                    <a class="record-link" href="{% url 'home:nhap_kho' %}{% querystring nha_cung_cap=dong.nha_cung_cap_id xuat=None %}">
+                                        {{ dong.nha_cung_cap__ten_nha_cung_cap }}
+                                    </a>
+                                </td>
+                                <td class="text-end">{{ dong.so_phieu|floatformat:"0g" }}</td>
+                                <td class="text-end">{{ dong.so_da_nhap|floatformat:"0g" }}</td>
+                                <td class="text-end money">{{ dong.thanh_tien|tien_vnd }} ₫</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td class="empty-cell" colspan="4">Chưa có phiếu nhập trong kỳ.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+
+    <section id="bao-cao-kho" aria-labelledby="ton-kho-hien-tai">
+        <div class="report-section-heading">
+            <div>
+                <h2 id="ton-kho-hien-tai">Tồn kho hiện tại</h2>
+                <p class="report-note">Cảnh báo khi tồn dưới {{ nguong_canh_bao_ton }} thiết bị.</p>
+            </div>
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'home:thiet_bi' %}">Xem danh sách thiết bị</a>
+        </div>
+        <div class="report-metrics">
+            <a class="report-metric" href="{% url 'home:thiet_bi' %}">
+                <span>Mã thiết bị</span>
                 <strong>{{ thong_ke_kho.tong_thiet_bi|floatformat:"0g" }}</strong>
             </a>
-            <div class="stat-card">
-                <span class="stat-label">Tổng tồn kho</span>
+            <div class="report-metric">
+                <span>Tổng tồn kho</span>
                 <strong>{{ thong_ke_kho.tong_ton|floatformat:"0g" }}</strong>
             </div>
-            <a class="stat-card stat-warning" href="{% url 'home:thiet_bi' %}?ton=thap">
-                <span class="stat-label">Sắp hết hàng</span>
+            <a class="report-metric is-pending" href="{% url 'home:thiet_bi' %}?ton=thap">
+                <span>Sắp hết hàng</span>
                 <strong>{{ thong_ke_kho.sap_het|floatformat:"0g" }}</strong>
             </a>
-            <a class="stat-card stat-critical" href="{% url 'home:thiet_bi' %}?ton=het">
-                <span class="stat-label">Hết hàng</span>
+            <a class="report-metric is-cancelled" href="{% url 'home:thiet_bi' %}?ton=het">
+                <span>Hết hàng</span>
                 <strong>{{ thong_ke_kho.het_hang|floatformat:"0g" }}</strong>
             </a>
-            <div class="stat-card">
-                <span class="stat-label">Phiếu nhập trong kỳ</span>
-                <strong>{{ thong_ke_nhap.so_phieu|floatformat:"0g" }}</strong>
-            </div>
-            <div class="stat-card">
-                <span class="stat-label">Số lượng đã nhập</span>
-                <strong>{{ thong_ke_nhap.so_luong_nhap|floatformat:"0g" }}</strong>
-            </div>
         </div>
     </section>
 
@@ -131,11 +248,8 @@
         <section class="col-xl-5" aria-labelledby="canh-bao-ton">
             <div class="panel h-100">
                 <div class="section-heading">
-                    <div>
-                        <h2 id="canh-bao-ton">Cảnh báo tồn kho</h2>
-                        <p class="text-secondary mb-0">Ưu tiên nhập thêm các thiết bị này.</p>
-                    </div>
-                    <a href="{% url 'home:thiet_bi' %}?ton=thap">Xem tất cả</a>
+                    <h2 id="canh-bao-ton">Cảnh báo tồn kho</h2>
+                    <a href="{% url 'home:thiet_bi' %}?ton=canh_bao&amp;sap_xep=ton_tang">Xem tất cả</a>
                 </div>
                 <div class="table-responsive">
                     <table class="table align-middle">
@@ -172,11 +286,13 @@
         </section>
     </div>
 
-    <section class="panel mt-4" aria-labelledby="nhap-gan-day">
-        <div class="section-heading">
-            <h2 id="nhap-gan-day">Phiếu nhập gần đây trong kỳ</h2>
-            <a href="{% url 'home:nhap_kho' %}">Xem lịch sử nhập kho</a>
-        </div>
-        {% include "bang_phieu_nhap.html" with danh_sach=phieu_nhap_gan_day %}
-    </section>
+    {% if not form.errors %}
+        <section class="panel mt-4" aria-labelledby="nhap-gan-day">
+            <div class="section-heading">
+                <h2 id="nhap-gan-day">Phiếu nhập gần đây trong kỳ</h2>
+                <a href="{% url 'home:nhap_kho' %}{% querystring xuat=None %}">Xem lịch sử nhập kho</a>
+            </div>
+            {% include "bang_phieu_nhap.html" with danh_sach=phieu_nhap_gan_day %}
+        </section>
+    {% endif %}
 {% endblock %}

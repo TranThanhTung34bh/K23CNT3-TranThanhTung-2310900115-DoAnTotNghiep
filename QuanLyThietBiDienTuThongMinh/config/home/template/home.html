@@ -6,12 +6,19 @@
     <div class="page-heading dashboard-heading">
         <div>
             <h1>Tổng quan kho thiết bị</h1>
-            <p class="text-secondary mb-0">Theo dõi tồn kho và đơn hàng của công ty.</p>
+            <form class="dashboard-search" action="{% url 'home:thiet_bi' %}" method="get" role="search">
+                <label class="visually-hidden" for="tim-thiet-bi-tong-quan">Tìm thiết bị</label>
+                <input class="form-control" id="tim-thiet-bi-tong-quan" name="q" type="search" placeholder="Mã, tên hoặc thương hiệu">
+                <button class="btn btn-light" type="submit">Tìm thiết bị</button>
+            </form>
         </div>
-        <a class="btn btn-primary btn-crud" href="{% url 'home:them_thiet_bi' %}">Thêm thiết bị</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-light btn-crud" href="{% url 'home:them_don_hang' %}">Lập phiếu xuất</a>
+            <a class="btn btn-primary btn-crud" href="{% url 'home:them_phieu_nhap' %}">Tạo phiếu nhập</a>
+        </div>
     </div>
 
-    <div class="stats-grid">
+    <div class="stats-grid dashboard-stats">
         <a class="stat-card" href="{% url 'home:thiet_bi' %}">
             <span class="stat-label">Mã thiết bị</span>
             <strong>{{ chi_so.so_ma|floatformat:"0g" }}</strong>
@@ -28,62 +35,71 @@
             <span class="stat-label">Hết hàng</span>
             <strong>{{ so_het_hang|floatformat:"0g" }}</strong>
         </a>
-        <a class="stat-card" href="{% url 'home:danh_muc' %}">
-            <span class="stat-label">Danh mục</span>
-            <strong>{{ so_danh_muc|floatformat:"0g" }}</strong>
+        <a class="stat-card" href="{% url 'home:nhap_kho' %}">
+            <span class="stat-label">Phiếu nhập kho</span>
+            <strong>{{ chi_so_nhap.so_phieu|floatformat:"0g" }}</strong>
+        </a>
+        <a class="stat-card stat-warning" href="{% url 'home:don_hang' %}?trang_thai=cho_xac_nhan">
+            <span class="stat-label">Phiếu chờ xuất</span>
+            <strong>{{ chi_so_don.cho_xac_nhan|floatformat:"0g" }}</strong>
+        </a>
+        <a class="stat-card" href="{% url 'home:don_hang' %}?trang_thai=hoan_thanh">
+            <span class="stat-label">Phiếu đã xuất</span>
+            <strong>{{ chi_so_don.da_xuat|floatformat:"0g" }}</strong>
+        </a>
+        <a class="stat-card" href="{% url 'home:bao_cao' %}#nhap-theo-nha-cung-cap">
+            <span class="stat-label">Số lượng đã nhập</span>
+            <strong>{{ chi_so_nhap.so_da_nhap|floatformat:"0g" }}</strong>
         </a>
     </div>
 
-    <section class="panel mb-4" aria-labelledby="sap-het-hang">
+    <section class="panel mb-4" aria-labelledby="canh-bao-ton">
         <div class="section-heading">
-            <div>
-                <h2 id="sap-het-hang">Thiết bị sắp hết hàng</h2>
-                <p class="text-secondary mb-0">
-                    Tồn kho từ 1 đến {{ nguong_canh_bao_ton|add:"-1" }} thiết bị.
-                </p>
-            </div>
-            <a href="{% url 'home:thiet_bi' %}?ton=thap">Xem danh sách</a>
+            <h2 id="canh-bao-ton">Thiết bị sắp hết hoặc hết hàng</h2>
+            <a href="{% url 'home:thiet_bi' %}?ton=canh_bao&amp;sap_xep=ton_tang">Xem tất cả</a>
         </div>
-        <div class="table-responsive">
-            <table class="table align-middle">
-                <thead>
-                    <tr>
-                        <th scope="col">Mã thiết bị</th>
-                        <th scope="col">Tên thiết bị</th>
-                        <th scope="col">Danh mục</th>
-                        <th scope="col" class="text-end">Tồn kho</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for sp in sap_het_hang %}
-                        <tr class="device-row">
-                            <td>{{ sp.ma_san_pham }}</td>
-                            <td>
-                                <a class="record-link device-row-link" href="{% url 'home:chi_tiet_thiet_bi' sp.pk %}">
-                                    {{ sp.ten_san_pham }}
-                                </a>
-                            </td>
-                            <td>{{ sp.danh_muc }}</td>
-                            <td class="text-end">
-                                <span class="status stock-value {{ sp.lop_trang_thai_ton_kho }}">
-                                    {{ sp.so_luong }}
-                                </span>
-                            </td>
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td class="empty-cell" colspan="4">Không có thiết bị sắp hết hàng.</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        {% if canh_bao_ton %}
+            <ul class="stock-alerts">
+                {% for sp in canh_bao_ton %}
+                    <li>
+                        <div class="stock-alert-device">
+                            <a class="record-link" href="{% url 'home:chi_tiet_thiet_bi' sp.pk %}">
+                                {{ sp.ten_san_pham }}
+                            </a>
+                            <span class="text-secondary small d-block">{{ sp.ma_san_pham }}</span>
+                        </div>
+                        <span class="status {{ sp.lop_trang_thai_ton_kho }}">
+                            {% if sp.so_luong %}
+                                Còn {{ sp.so_luong }}
+                            {% else %}
+                                Hết hàng
+                            {% endif %}
+                        </span>
+                        <a class="btn btn-outline-primary btn-sm"
+                           href="{% url 'home:them_phieu_nhap' %}?thiet_bi={{ sp.pk }}"
+                           aria-label="Nhập kho {{ sp.ten_san_pham }}">
+                            Nhập kho
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-secondary px-4 pb-3 mb-0">Tất cả thiết bị đang đủ hàng.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel mb-4" aria-labelledby="nhap-gan-day">
+        <div class="section-heading">
+            <h2 id="nhap-gan-day">Phiếu nhập gần đây</h2>
+            <a href="{% url 'home:nhap_kho' %}">Xem lịch sử nhập</a>
         </div>
+        {% include "bang_phieu_nhap.html" with danh_sach=phieu_nhap %}
     </section>
 
     <section class="panel" aria-labelledby="don-gan-day">
         <div class="section-heading">
-            <h2 id="don-gan-day">Đơn hàng gần đây</h2>
-            <a href="{% url 'home:don_hang' %}">Xem tất cả</a>
+            <h2 id="don-gan-day">Phiếu xuất lập gần đây</h2>
+            <a href="{% url 'home:don_hang' %}">Xem lịch sử xuất</a>
         </div>
         {% include "bang_don_hang.html" with danh_sach=don_hang %}
     </section>

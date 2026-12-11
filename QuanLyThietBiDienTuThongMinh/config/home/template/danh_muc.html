@@ -5,14 +5,26 @@
 {% block content %}
     <div class="page-heading">
         <h1>Danh mục thiết bị</h1>
+        <a class="btn btn-primary btn-crud" href="{% url 'home:them_danh_ba' 'danh-muc' %}">Thêm danh mục</a>
     </div>
     <section class="panel table-responsive" aria-label="Danh sách danh mục">
+        <form class="filters" method="get">
+            <div>
+                <label class="form-label" for="tim-danh-muc">Tìm danh mục</label>
+                <input class="form-control" id="tim-danh-muc" name="q" value="{{ tu_khoa }}">
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Tìm</button>
+                <a class="btn btn-outline-secondary" href="{% url 'home:danh_muc' %}">Bỏ lọc</a>
+            </div>
+        </form>
         <table class="table align-middle">
             <thead>
                 <tr>
                     <th scope="col">Tên danh mục</th>
                     <th scope="col">Mô tả</th>
                     <th scope="col" class="text-end">Số thiết bị</th>
+                    <th scope="col" class="text-end">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -25,10 +37,11 @@
                         </td>
                         <td>{{ dm.mo_ta|default:"—" }}</td>
                         <td class="text-end">{{ dm.so_thiet_bi }}</td>
+                        <td class="text-end"><a class="btn btn-outline-primary btn-sm btn-crud" href="{% url 'home:sua_danh_ba' 'danh-muc' dm.pk %}">Sửa</a></td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td class="empty-cell" colspan="3">Chưa có danh mục.</td>
+                        <td class="empty-cell" colspan="4">Không có danh mục phù hợp.</td>
                     </tr>
                 {% endfor %}
             </tbody>

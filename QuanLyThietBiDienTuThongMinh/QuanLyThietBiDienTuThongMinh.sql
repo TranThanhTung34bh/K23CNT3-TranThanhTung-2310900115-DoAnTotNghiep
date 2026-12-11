@@ -1,5 +1,5 @@
 -- Quản lý thiết bị điện tử 3T (MySQL 8).
--- Chạy một lần để tạo cơ sở dữ liệu mẫu mới.
+-- Chạy một lần để tạo cơ sở dữ liệu mẫu mới, gồm 9 bảng.
 
 -- 1. Tạo cơ sở dữ liệu và các bảng
 CREATE DATABASE quanly_thietbi_3t
@@ -122,25 +122,41 @@ INSERT INTO danh_muc (id, ten_danh_muc, mo_ta) VALUES
     (11, 'Đồng hồ thông minh', 'Đồng hồ kết nối điện thoại'),
     (12, 'Smart TV', 'Tivi có kết nối Internet và ứng dụng thông minh'),
     (13, 'Thiết bị mạng', 'Router Wi-Fi và hệ thống Wi-Fi Mesh'),
-    (14, 'Phụ kiện điện tử', 'Chuột, bàn phím và phụ kiện máy tính');
+    (14, 'Phụ kiện điện tử', 'Chuột, bàn phím và phụ kiện máy tính'),
+    (15, 'Bộ điều khiển nhà thông minh', 'Bộ trung tâm kết nối và điều khiển thiết bị'),
+    (16, 'Thiết bị đo môi trường', 'Thiết bị theo dõi nhiệt độ, độ ẩm và chất lượng không khí'),
+    (17, 'Nguồn dự phòng', 'Bộ lưu điện cho thiết bị mạng và máy tính');
 
 INSERT INTO nha_cung_cap (id, ten_nha_cung_cap, so_dien_thoai, email, dia_chi) VALUES
     (1, 'Nhà cung cấp Thiết Bị Việt', '0900000001', 'thietbiviet@example.com', 'Hà Nội'),
     (2, 'Nhà cung cấp Smart Home', '0900000002', 'smarthome@example.com', 'TP. Hồ Chí Minh'),
-    (3, 'Nhà cung cấp Công Nghệ 3T', '0900000003', 'congnghe3t@example.com', 'Hà Nội');
+    (3, 'Nhà cung cấp Công Nghệ 3T', '0900000003', 'congnghe3t@example.com', 'Hà Nội'),
+    (4, 'Nhà cung cấp Kết Nối Số (mẫu)', '0900000004', 'ketnoiso@example.com', 'Đà Nẵng'),
+    (5, 'Nhà cung cấp Nguồn Ổn Định (mẫu)', '0900000005', 'nguonondinh@example.com', 'Hải Phòng'),
+    (6, 'Nhà cung cấp An Ninh Số (mẫu)', '0900000006', 'anninhso@example.com', 'Bắc Ninh');
 
 INSERT INTO khach_hang (id, ho_ten, so_dien_thoai, email, dia_chi) VALUES
     (1, 'Nguyễn Văn An', '0911111111', 'an@example.com', 'Hà Nội'),
     (2, 'Trần Thị Bình', '0922222222', 'binh@example.com', 'Hà Nội'),
-    (3, 'Lê Minh Châu', '0933333333', 'chau@example.com', 'Bắc Ninh');
+    (3, 'Lê Minh Châu', '0933333333', 'chau@example.com', 'Bắc Ninh'),
+    (4, 'Cửa hàng Bắc Sơn (mẫu)', '0900000104', 'bacson@example.com', 'Hà Nội'),
+    (5, 'Đại lý Minh Phát (mẫu)', '0900000105', 'minhphat@example.com', 'Hải Phòng'),
+    (6, 'Văn phòng Đông Hải (mẫu)', '0900000106', 'donghai@example.com', 'Đà Nẵng');
 
--- Mật khẩu của cả 4 tài khoản mẫu là Demo3T@2026.
+-- Mật khẩu của 4 tài khoản mẫu ban đầu là 12345.
 INSERT INTO tai_khoan (ten_dang_nhap, mat_khau_hash, vai_tro, khach_hang_id) VALUES
     ('admin3t', '12345', 'admin', NULL),
     ('nhanvien3t', '12345', 'nhan_vien', NULL),
     ('an3t', '12345', 'khach_hang', 1),
     ('binh3t', '12345', 'khach_hang', 2);
 
+-- Ba tài khoản bổ sung dùng mật khẩu demo Kho3T-Mau2026!, đã băm bằng Django.
+INSERT INTO tai_khoan (ten_dang_nhap, mat_khau_hash, vai_tro, khach_hang_id) VALUES
+    ('thukho_mau3t', 'pbkdf2_sha256$1000000$m8BTSUT1fHRSuFZJSrBLPz$G0ECPeKY99ce3xN0Xs95lT9Psp2+la5A6sktg+8EWeg=', 'nhan_vien', NULL),
+    ('bacson_mau3t', 'pbkdf2_sha256$1000000$wgx1H0fi48CePy8AL4UxdQ$GANKpqWVaUH71JgZQVakD4WMFWpushnOwGndk/Sn7Zw=', 'khach_hang', 4),
+    ('minhphat_mau3t', 'pbkdf2_sha256$1000000$G8I97rnTsNxNf0fFWX2muZ$VqMGhUX3PTU0vorXH+Sp//XeV1ePuCy1DCNQ0ivMr30=', 'khach_hang', 5);
+
+-- Tồn của SP031–SP036 là số lượng sau các phiếu đã nhập và đã xuất bên dưới.
 INSERT INTO san_pham(id, ma_san_pham, ten_san_pham, danh_muc_id, nha_cung_cap_id, thuong_hieu, mo_ta, thong_so_ky_thuat, gia, so_luong, anh_dai_dien)
 VALUES
     (1, 'SP001', 'Camera Wi-Fi trong nhà', 1, 1, '3T Smart', 'Quan sát từ xa qua điện thoại', 'Độ phân giải 2K; Wi-Fi 2.4 GHz', 690000, 25, 'images/products/camera_wifi.jpg'),
@@ -172,24 +188,62 @@ VALUES
     (27, 'SP027', 'TP-Link Router Wi-Fi 6', 13, 1, 'TP-Link', 'Bộ định tuyến mạng không dây', 'Chuẩn Wi-Fi 6; nhiều thiết bị kết nối', 1390000, 22, 'images/products/router_wifi6.jpg'),
     (28, 'SP028', 'TP-Link Wi-Fi Mesh 2 cục', 13, 1, 'TP-Link', 'Bộ phủ sóng Wi-Fi cho gia đình', 'Bộ 2 thiết bị Mesh; Wi-Fi', 2290000, 13, 'images/products/wifi_mesh.jpg'),
     (29, 'SP029', 'Chuột không dây Logitech', 14, 1, 'Logitech', 'Chuột dùng cho laptop và PC', 'Kết nối không dây; pin rời', 350000, 30, 'images/products/chuot_logitech.jpg'),
-    (30, 'SP030', 'Bàn phím Bluetooth Logitech', 14, 1, 'Logitech', 'Bàn phím không dây cho máy tính', 'Bluetooth; layout phổ thông', 650000, 0, 'images/products/ban_phim_logitech.jpg');
+    (30, 'SP030', 'Bàn phím Bluetooth Logitech', 14, 1, 'Logitech', 'Bàn phím không dây cho máy tính', 'Bluetooth; layout phổ thông', 650000, 0, 'images/products/ban_phim_logitech.jpg'),
+    (31, 'SP031', 'Bộ trung tâm Zigbee 3T', 15, 4, '3T Smart', 'Kết nối các thiết bị thông minh trong nhà', 'Zigbee 3.0; Ethernet', 890000, 16, ''),
+    (32, 'SP032', 'Cảm biến nhiệt độ và độ ẩm', 16, 4, '3T Smart', 'Theo dõi môi trường trong phòng', 'Zigbee 3.0; pin rời', 425000, 3, ''),
+    (33, 'SP033', 'Bộ lưu điện mini 12V', 17, 5, '3T Power', 'Cấp nguồn dự phòng cho modem và router', 'Đầu ra 12V DC', 1190000, 0, ''),
+    (34, 'SP034', 'Bộ lưu điện 650VA', 17, 5, '3T Power', 'Duy trì nguồn cho máy tính văn phòng', '650VA; điện áp 220V', 1790000, 12, ''),
+    (35, 'SP035', 'Camera trong nhà xoay 360 độ', 1, 6, '3T Smart', 'Giám sát trong nhà và theo dõi chuyển động', '2K; Wi-Fi 2.4 GHz; xoay ngang 360 độ', 790000, 24, 'images/products/camera_wifi.jpg'),
+    (36, 'SP036', 'Camera ngoài trời 4 MP', 1, 6, '3T Smart', 'Giám sát cổng và khu vực ngoài trời', '4 MP; IP66; hồng ngoại ban đêm', 1490000, 4, 'images/products/camera_ngoai_troi.jpg');
 
 INSERT INTO anh_san_pham (san_pham_id, duong_dan, mo_ta)
-SELECT id, anh_dai_dien, 'Ảnh đại diện sản phẩm'
-FROM san_pham;
+SELECT id, anh_dai_dien,
+    CASE WHEN id IN (35, 36) THEN 'Ảnh minh họa thiết bị' ELSE 'Ảnh đại diện sản phẩm' END
+FROM san_pham
+WHERE anh_dai_dien <> ''
+ORDER BY id;
 
 INSERT INTO don_hang (id, khach_hang_id, tong_tien, trang_thai, dia_chi_giao, ghi_chu) VALUES
     (1, 1, 889000, 'hoan_thanh', 'Hà Nội', 'DON_MAU_3T_001'),
     (2, 2, 598000, 'cho_xac_nhan', 'Hà Nội', 'DON_MAU_3T_002');
 
+-- Phiếu xuất mẫu có ba trạng thái để thử bộ lọc và báo cáo theo ngày lập.
+INSERT INTO don_hang (id, khach_hang_id, ngay_dat, tong_tien, trang_thai, dia_chi_giao, ghi_chu) VALUES
+    (3, 4, CURRENT_TIMESTAMP - INTERVAL 5 DAY, 12220000, 'hoan_thanh', 'Hà Nội', 'Xuất bộ điều khiển và cảm biến'),
+    (4, 5, CURRENT_TIMESTAMP - INTERVAL 4 DAY, 12680000, 'hoan_thanh', 'Hải Phòng', 'Xuất bộ lưu điện mini và camera'),
+    (5, 6, CURRENT_TIMESTAMP - INTERVAL 2 DAY, 8930000, 'cho_xac_nhan', 'Đà Nẵng', 'Chờ xác nhận bàn giao thiết bị'),
+    (6, 4, CURRENT_TIMESTAMP - INTERVAL 3 DAY, 25420000, 'hoan_thanh', 'Hà Nội', 'Xuất camera cho điểm lắp đặt mới'),
+    (7, 6, CURRENT_TIMESTAMP - INTERVAL 1 DAY, 6260000, 'da_huy', 'Đà Nẵng', 'Hủy theo yêu cầu của bên nhận'),
+    (8, 5, CURRENT_TIMESTAMP, 850000, 'cho_xac_nhan', 'Hải Phòng', 'Chờ xuất bổ sung hai cảm biến');
+
 INSERT INTO chi_tiet_don_hang (don_hang_id, san_pham_id, so_luong, don_gia) VALUES
     (1, 1, 1, 690000),
     (1, 3, 1, 199000),
-    (2, 10, 2, 299000);
+    (2, 10, 2, 299000),
+    (3, 31, 8, 890000),
+    (3, 32, 12, 425000),
+    (4, 33, 8, 1190000),
+    (4, 35, 4, 790000),
+    (5, 31, 4, 890000),
+    (5, 34, 3, 1790000),
+    (6, 35, 2, 790000),
+    (6, 36, 16, 1490000),
+    (7, 34, 1, 1790000),
+    (7, 36, 3, 1490000),
+    (8, 32, 2, 425000);
 
 INSERT INTO phieu_nhap (san_pham_id, nha_cung_cap_id, so_luong_nhap, gia_nhap, ghi_chu) VALUES
     (1, 1, 25, 480000, 'Nhập kho mẫu'),
     (3, 2, 60, 125000, 'Nhập kho mẫu'),
     (7, 3, 12, 2100000, 'Nhập kho mẫu');
+
+INSERT INTO phieu_nhap (san_pham_id, nha_cung_cap_id, so_luong_nhap, gia_nhap, ngay_nhap, ghi_chu) VALUES
+    (31, 4, 20, 640000, CURRENT_TIMESTAMP - INTERVAL 16 DAY, 'Nhập lô bộ trung tâm đầu tiên'),
+    (32, 4, 15, 295000, CURRENT_TIMESTAMP - INTERVAL 14 DAY, 'Nhập cảm biến môi trường'),
+    (33, 5, 8, 850000, CURRENT_TIMESTAMP - INTERVAL 13 DAY, 'Nhập bộ lưu điện mini'),
+    (34, 5, 12, 1300000, CURRENT_TIMESTAMP - INTERVAL 11 DAY, 'Nhập bộ lưu điện 650VA'),
+    (35, 6, 30, 560000, CURRENT_TIMESTAMP - INTERVAL 10 DAY, 'Nhập camera trong nhà'),
+    (36, 6, 20, 1070000, CURRENT_TIMESTAMP - INTERVAL 9 DAY, 'Nhập camera ngoài trời'),
+    (31, 4, 4, 650000, CURRENT_TIMESTAMP - INTERVAL 6 DAY, 'Nhập bổ sung bộ trung tâm');
 
 COMMIT;

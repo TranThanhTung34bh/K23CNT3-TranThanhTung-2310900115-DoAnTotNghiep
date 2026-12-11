@@ -1,57 +1,96 @@
 {% extends "base.html" %}
 
-{% block title %}Thiết bị{% endblock %}
+{% block title %}Tồn kho thiết bị{% endblock %}
 
 {% block content %}
     <div class="page-heading">
         <div>
-            <h1>Thiết bị</h1>
-            <p class="text-secondary mb-0">{{ trang.paginator.count }} thiết bị trong danh sách</p>
+            <h1>Tồn kho thiết bị</h1>
+            <p class="text-secondary mb-0">{{ trang.paginator.count }} mã thiết bị trong danh sách</p>
         </div>
-        <a class="btn btn-primary btn-crud" href="{% url 'home:them_thiet_bi' %}">Thêm thiết bị</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary btn-crud" href="{% querystring xuat='csv' page=None %}">
+                Tải CSV kết quả lọc
+            </a>
+            <a class="btn btn-primary btn-crud" href="{% url 'home:them_thiet_bi' %}">Thêm thiết bị</a>
+        </div>
     </div>
 
     <section class="panel" aria-label="Danh sách thiết bị">
-        <form class="filters" method="get">
+        <form class="filters device-filters" method="get">
+            <input type="hidden" name="ton" value="{{ ton }}">
             <div>
                 <label class="form-label" for="tu-khoa">Tìm thiết bị</label>
-                <input class="form-control" id="tu-khoa" name="q" value="{{ tu_khoa }}" placeholder="Mã, tên hoặc thương hiệu">
+                <input class="form-control" id="tu-khoa" name="q" type="search" value="{{ tu_khoa }}" placeholder="Mã, tên hoặc thương hiệu">
             </div>
-            <div>
-                <label class="form-label" for="danh-muc">Danh mục</label>
-                <select class="form-select" id="danh-muc" name="danh_muc">
-                    <option value="">Tất cả danh mục</option>
-                    {% for dm in danh_muc %}
-                        <option value="{{ dm.pk }}" {% if dm.pk|stringformat:"s" == danh_muc_da_chon %}selected{% endif %}>
-                            {{ dm.ten_danh_muc }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div>
-                <label class="form-label" for="ton-kho">Tồn kho</label>
-                <select class="form-select" id="ton-kho" name="ton">
-                    {% for ma, ten, so_luong in cac_muc_ton %}
-                        <option value="{{ ma }}"{% if ton == ma %} selected{% endif %}>{{ ten }} · {{ so_luong }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-wrap gap-2">
                 <button class="btn btn-primary" type="submit">Lọc</button>
                 <a class="btn btn-outline-secondary" href="{% url 'home:thiet_bi' %}">Bỏ lọc</a>
             </div>
+            <details class="device-filter-advanced"{% if danh_muc_da_chon or nha_cung_cap_da_chon or trang_thai_da_chon or sap_xep %} open{% endif %}>
+                <summary>Bộ lọc nâng cao</summary>
+                <div class="device-filter-fields">
+                    <div>
+                        <label class="form-label" for="danh-muc">Danh mục</label>
+                        <select class="form-select" id="danh-muc" name="danh_muc">
+                            <option value="">Tất cả danh mục</option>
+                            {% for dm in danh_muc %}
+                                <option value="{{ dm.pk }}"{% if dm.pk|stringformat:"s" == danh_muc_da_chon %} selected{% endif %}>
+                                    {{ dm.ten_danh_muc }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="nha-cung-cap">Nhà cung cấp</label>
+                        <select class="form-select" id="nha-cung-cap" name="nha_cung_cap">
+                            <option value="">Tất cả nhà cung cấp</option>
+                            {% for ncc in nha_cung_cap %}
+                                <option value="{{ ncc.pk }}"{% if ncc.pk|stringformat:"s" == nha_cung_cap_da_chon %} selected{% endif %}>
+                                    {{ ncc.ten_nha_cung_cap }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="trang-thai">Trạng thái xuất kho</label>
+                        <select class="form-select" id="trang-thai" name="trang_thai">
+                            <option value="">Mọi trạng thái</option>
+                            {% for ma, ten in cac_trang_thai %}
+                                <option value="{{ ma }}"{% if trang_thai_da_chon == ma %} selected{% endif %}>{{ ten }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="sap-xep">Sắp xếp</label>
+                        <select class="form-select" id="sap-xep" name="sap_xep">
+                            <option value="">Mặc định</option>
+                            {% for ma, ten in cac_cach_sap_xep %}
+                                <option value="{{ ma }}"{% if sap_xep == ma %} selected{% endif %}>{{ ten }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </details>
         </form>
 
-        <div class="table-responsive">
+        <nav class="stock-filters" aria-label="Lọc theo tồn kho">
+            {% for ma, ten, so_luong in cac_muc_ton %}
+                <a href="{% querystring ton=ma page=None xuat=None %}"{% if ton == ma %} aria-current="true"{% endif %}>
+                    {{ ten }} <span>{{ so_luong }}</span>
+                </a>
+            {% endfor %}
+        </nav>
+
+        <div class="table-responsive" role="region" aria-label="Kết quả lọc thiết bị" tabindex="0">
             <table class="table align-middle">
                 <thead>
                     <tr>
                         <th scope="col">Thiết bị</th>
                         <th scope="col">Danh mục</th>
-                        <th scope="col" class="text-end">Giá bán</th>
+                        <th scope="col" class="text-end">Đơn giá xuất</th>
                         <th scope="col" class="text-end">Tồn kho</th>
-                        <th scope="col">Trạng thái kho</th>
-                        <th scope="col">Kinh doanh</th>
+                        <th scope="col">Trạng thái xuất kho</th>
                         <th scope="col" class="text-end">Thao tác</th>
                     </tr>
                 </thead>
@@ -76,13 +115,8 @@
                             <td>{{ sp.danh_muc }}</td>
                             <td class="text-end money">{{ sp.gia|floatformat:"-2g" }} ₫</td>
                             <td class="text-end">
-                                <span class="status stock-value {{ sp.lop_trang_thai_ton_kho }}">
-                                    {{ sp.so_luong }}
-                                </span>
-                            </td>
-                            <td>
                                 <span class="status {{ sp.lop_trang_thai_ton_kho }}">
-                                    {{ sp.trang_thai_ton_kho }}
+                                    {{ sp.trang_thai_ton_kho }} · {{ sp.so_luong|floatformat:"0g" }}
                                 </span>
                             </td>
                             <td>
@@ -103,7 +137,7 @@
                         </tr>
                     {% empty %}
                         <tr>
-                            <td class="empty-cell" colspan="7">Không tìm thấy thiết bị phù hợp.</td>
+                            <td class="empty-cell" colspan="6">Không tìm thấy thiết bị phù hợp.</td>
                         </tr>
                     {% endfor %}
                 </tbody>
